@@ -5,8 +5,8 @@
 
 set -eu
 
-IMG="build/argon.img"
-KERN="build/kernel.elf"
+IMG="argon.img"
+KERN="kern/kernel.elf"
 CONFIG="limine.conf"
 
 LIMINE="./limine/limine"
@@ -28,13 +28,7 @@ fail() {
 
 echo "==> Building kernel"
 
-MAKE=bmake
-if [ "$OSTYPE" = "bsd"]
-then
-    MAKE=make
-fi
-
-make -C kern/
+bmake -C kern/
 
 echo "==> Checking tools"
 

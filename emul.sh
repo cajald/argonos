@@ -3,8 +3,8 @@
 # emul.sh -- QEMU x86_64 emulation
 #
 
-IMG=build/argon.img
-LOG=build/qemu.log
+IMG=argon.img
+LOG=qemu.log
 
 QEMU=qemu-system-x86_64
 
