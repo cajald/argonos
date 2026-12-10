@@ -11,29 +11,29 @@ EXTRN kmain
 SECTION '.text' EXECUTABLE
 
 printvga:
-    ; RDI = VGA text buffer
-    ; RSI = string pointer
+    ; RDI is the VGA text buffer
+    ; RSI is the string pointer
     MOV RDI, 0B8000H
-    MOV AH, 0FH             ; White on black
+    MOV AH, 0FH ; White on black
 
 .loop:
-    LODSB                   ; Read character from [RSI]
+    LODSB ; Read character from [RSI]
     TEST AL, AL
     JZ .done
 
-    MOV [RDI], AX           ; Write character + attribute
-    ADD RDI, 2              ; Next VGA text cell
+    MOV [RDI], AX ; Write character + attribute
+    ADD RDI, 2    ; Next VGA text cell
 
     ; Send character through COM1
     MOV BL, AL
 
 .waitsp:
-    MOV DX, 03FDH            ; COM1 Line Status Register
+    MOV DX, 03FDH ; COM1 Line Status Register
     IN AL, DX
-    TEST AL, 20H             ; Transmitter holding register empty?
+    TEST AL, 20H ; Transmitter holding register empty?
     JZ .waitsp
 
-    MOV DX, 03F8H            ; COM1 Transmit Holding Register
+    MOV DX, 03F8H ; COM1 Transmit Holding Register
     MOV AL, BL
     OUT DX, AL
 
@@ -58,4 +58,4 @@ _start:
 SECTION '.data' WRITEABLE
 
 msg:
-    DB "Kernel has returned! Something's wrong.", 10H, 0
+    DB "Kernel has returned! Something's wrong.", 13 10 0

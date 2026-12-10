@@ -5,7 +5,7 @@
 
 FASM= fasm
 
-ASMS= entry.asm
+ASMS= entry.asm util.asm
 OFILES= ${ASMS:S/.asm$/.o/}
 
 .PHONY: all clean
