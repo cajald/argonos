@@ -1,4 +1,3 @@
-
 #
 # Makefile -- amd64 architecture
 #

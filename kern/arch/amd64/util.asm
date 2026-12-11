@@ -30,3 +30,4 @@ reboot:
 bad_idtr:
         DW 0
         DD 0
+

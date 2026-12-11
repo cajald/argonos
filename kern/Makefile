@@ -1,4 +1,3 @@
-
 #
 # Makefile -- kernel build system
 #
@@ -39,7 +38,7 @@ LDFLAGS=	-T ${LDSCRIPT}
 TARG=		kernel.elf
 VERSION=	0.1.0-alpha
 
-# Build configuration
+# Build config
 RELEASE?=	0
 
 .if "${RELEASE}" == "1"
@@ -60,7 +59,7 @@ Q=
 
 .SUFFIXES: .c .o
 
-.PHONY: all clean distclean info
+.PHONY: all clean distclean info arch-build
 
 all: ${TARG}
 
@@ -68,11 +67,18 @@ all: ${TARG}
 ${BUILD}:
 	${Q}mkdir -p ${.TARGET}
 
-.c.o:
-	@echo " CC ${.IMPSRC} -> ${.TARGET}"
-	${Q}${CC} ${CFLAGS} ${CPPFLAGS} -c ${.IMPSRC} -o ${.TARGET}
+.for src in ${CFILES}
+obj= ${src:S/core\//${BUILD}\//:S/.c$/.o/}
 
-${TARG}: ${SRC_OFILES} ${ARCH_OFILES}
+${obj}: ${src} ${BUILD}
+	@echo " CC ${src} -> ${.TARGET}"
+	${Q}${CC} ${CFLAGS} ${CPPFLAGS} -c ${src} -o ${.TARGET}
+.endfor
+
+arch-build:
+	${Q}${MAKE} -C ${ARCHDIR}
+
+${TARG}: arch-build ${OFILES}
 	${Q}${MAKE} -C ${ARCHDIR}
 	@echo " LD ${.TARGET}"
 	${Q}${LD} ${OFILES} -o ${.TARGET} ${LDFLAGS}

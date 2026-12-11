@@ -21,7 +21,7 @@ printvga:
     TEST AL, AL
     JZ .done
 
-    MOV [RDI], AX ; Write character + attribute
+    MOV [RDI], AX ; Write character and attribute
     ADD RDI, 2    ; Next VGA text cell
 
     ; Send character through COM1
@@ -46,6 +46,8 @@ printvga:
 _start:
     CLI
     CLD
+
+    CALL kmain
 
     LEA RSI, [msg]
     CALL printvga
