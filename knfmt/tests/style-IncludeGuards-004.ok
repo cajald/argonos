@@ -1,8 +1,0 @@
-#ifndef TEST_H
-#define TEST_H
-
-extern int unused;
-
-#undef foo
-
-#endif /* !TEST_H */

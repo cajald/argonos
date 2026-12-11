@@ -1,5 +1,0 @@
-/*
- * Forward declarations.
- */
-
-struct s;

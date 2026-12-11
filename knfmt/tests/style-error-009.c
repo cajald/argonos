@@ -1,4 +1,0 @@
-/*
- * MacroBlockBegin: ''
- * MacroBlockEnd: ''
- */

@@ -1,5 +1,0 @@
-static bool
-f(void)
-{
-	return true;
-}

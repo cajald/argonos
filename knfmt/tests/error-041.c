@@ -1,7 +1,0 @@
-/*
- * AFL
- */
-
-static
-#foo
-static

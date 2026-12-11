@@ -1,5 +1,0 @@
-/*
- * ---
- * AttributeMacros:
- *  - __capability
- */

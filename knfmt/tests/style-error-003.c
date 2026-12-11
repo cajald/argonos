@@ -1,3 +1,0 @@
-/*
- * AlignAfterOpenBracket Align
- */

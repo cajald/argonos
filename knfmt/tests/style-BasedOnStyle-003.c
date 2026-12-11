@@ -1,4 +1,0 @@
-/*
- * # Recursive style.
- * BasedOnStyle: GNU
- */

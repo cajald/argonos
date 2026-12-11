@@ -1,4 +1,0 @@
-/*
- * IncludeGuards:
- *   - PathComponents: -1
- */
