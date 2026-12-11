@@ -1,0 +1,49 @@
+#!/bin/sh
+#
+# pre-push -- verify DCO
+#
+
+set -u
+
+ZERO_SHA="0000000000000000000000000000000000000000"
+FAILED=0
+CHECKED=" "
+
+check_commit() {
+        local commit="$1"
+        local author_email
+
+        case "$CHECKED" in
+            *" $commit "*) return 0 ;;
+        esac
+        CHECKED="${CHECKED}${commit} "
+
+        author_email=$(git show -s --format='%ae' "$commit")
+
+        if ! git show -s --format='%B' "$commit" |
+        awk -v email="$author_email" '
+            /^Signed-off-by: .+ <[^<>]+>$/ {
+                line = $0
+                sub(/^.*</, "", line)
+                sub(/>$/, "", line)
+                if (line == email) found = 1
+            }
+            END { exit !found }
+        '; then
+
+                echo ""
+                echo "DCO error: Missing or invalid sign-off"
+                echo "Commit: $commit"
+                echo "Expected sign-off email: $author_email"
+                git show -s --format='Subject: %s' "$commit"
+                echo ""
+                echo "Fix the commit with:"
+                echo "  git commit --amend --signoff"
+                echo "or:"
+                echo "  git rebase --signoff"
+                echo ""
+    
+                FAILED=1
+        fi
+}
+
