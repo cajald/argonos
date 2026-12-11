@@ -21,8 +21,9 @@ BUILD=		build
 ARCHDIR=	arch/${ARCH}
 
 # Sources and objects
-CFILES=		core/main.c
-SRC_OFILES=	${CFILES:S/core/${BUILD}/:S/.c$/.o/}
+CFILES=		core/main.c core/drv.c
+
+SRC_OFILES=	${CFILES:@src@${BUILD}/${src:R}.o@}
 
 ARCH_OFILES=	${ARCHDIR}/entry.o ${ARCHDIR}/util.o
 OFILES=		${ARCH_OFILES} ${SRC_OFILES}
@@ -68,9 +69,10 @@ ${BUILD}:
 	${Q}mkdir -p ${.TARGET}
 
 .for src in ${CFILES}
-obj= ${src:S/core\//${BUILD}\//:S/.c$/.o/}
+obj= ${BUILD}/${src:R}.o
 
 ${obj}: ${src} ${BUILD}
+	@mkdir -p ${.TARGET:H}
 	@echo " CC ${src} -> ${.TARGET}"
 	${Q}${CC} ${CFLAGS} ${CPPFLAGS} -c ${src} -o ${.TARGET}
 .endfor
