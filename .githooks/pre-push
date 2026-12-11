@@ -1,49 +1,103 @@
 #!/bin/sh
 #
-# pre-push -- verify DCO
+# pre-push -- verify DCO sign-offs
 #
 
-set -u
-
-ZERO_SHA="0000000000000000000000000000000000000000"
 FAILED=0
 CHECKED=" "
 
-check_commit() {
-        local commit="$1"
-        local author_email
+is_zero_sha() {
+        case "$1" in
+                *[!0]*) return 1 ;;
+                *)      return 0 ;;
+        esac
+}
 
+check_commit() {
+        commit="$1"
+
+	# dont check the same commit twice!
         case "$CHECKED" in
-            *" $commit "*) return 0 ;;
+                *" $commit "*) return 0 ;;
         esac
         CHECKED="${CHECKED}${commit} "
 
-        author_email=$(git show -s --format='%ae' "$commit")
+        author_email=$(git show -s --format='%ae' "$commit") || {
+                echo "ERROR: Cannot inspect commit $commit"
+                FAILED=1
+                return
+        }
 
+        # Require a Signed-off-by trailer with the author email.
         if ! git show -s --format='%B' "$commit" |
-        awk -v email="$author_email" '
-            /^Signed-off-by: .+ <[^<>]+>$/ {
-                line = $0
-                sub(/^.*</, "", line)
-                sub(/>$/, "", line)
-                if (line == email) found = 1
-            }
-            END { exit !found }
-        '; then
+                awk -v email="$author_email" '
+                        /^Signed-off-by: .* <[^<>]+>$/ {
+                                line = $0
+                                sub(/^.*</, "", line)
+                                sub(/>$/, "", line)
 
+                                if (line == email)
+                                        found = 1
+                        }
+                        END {
+                                exit !found
+                        }
+                '
+        then
                 echo ""
                 echo "DCO error: Missing or invalid sign-off"
                 echo "Commit: $commit"
-                echo "Expected sign-off email: $author_email"
+                echo "Author email: $author_email"
                 git show -s --format='Subject: %s' "$commit"
+
                 echo ""
-                echo "Fix the commit with:"
-                echo "  git commit --amend --signoff"
+                echo "To fix:"
+                echo "        git commit --amend --signoff"
                 echo "or:"
-                echo "  git rebase --signoff"
+                echo "        git rebase --signoff"
                 echo ""
-    
+
                 FAILED=1
         fi
 }
+
+echo "Checking DCO sign-offs"
+
+while read local_ref local_sha remote_ref remote_sha
+do
+        # Ignore deleted branches and tags
+        if is_zero_sha "$local_sha"; then
+                continue
+        fi
+
+        # Which  commits are being pushed?
+        if is_zero_sha "$remote_sha"; then
+                # New remote branch.
+                commits=$(git rev-list "$local_sha" --not --remotes) || {
+                        echo "ERROR: Cannot inspect outgoing commits."
+                        FAILED=1
+                        continue
+                }
+        else
+                commits=$(git rev-list "$remote_sha..$local_sha") || {
+                        echo "ERROR: Cannot inspect outgoing commits."
+                        FAILED=1
+                        continue
+                }
+        fi
+
+        for commit in $commits
+        do
+                check_commit "$commit"
+        done
+
+done
+
+if [ "$FAILED" -ne 0 ]; then
+        echo ""
+        echo "Push rejected: DCO validation failed."
+        exit 1
+fi
+
+exit 0
 

@@ -17,4 +17,5 @@ build/
 ~*
 \#*
 .idea/
-gj
+qemu.log
+
