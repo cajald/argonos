@@ -9,7 +9,7 @@ LOG=qemu.log
 QEMU=qemu-system-x86_64
 
 if ! [ -f "$IMG" ]; then
-    echo "Disk image is missing. Run disk.rc first"
+    echo "Disk image is missing. Run disk.sh first"
     exit 1
 fi
 
