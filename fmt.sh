@@ -1,6 +1,8 @@
 #!/bin/sh
 
-if ! command -v knfmt >/dev/null 2>&1; then
+set -e
+
+if command -v knfmt >/dev/null 2>&1; then
         KNFMT="knfmt"
 elif [ -x "./knfmt/knfmt" ]; then
         KNFMT="./knfmt/knfmt"
@@ -17,6 +19,7 @@ else
         exit 1
 fi
 
-find . -type f -name ".c" -o -name ".h" -print0 | xargs -0 -r "$KNFMT"
+find . -type f -name "*.c" -o -name ".h" -print0 | xargs -0 -r "$KNFMT"
 
 echo "==> Formatting ok"
+

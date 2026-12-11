@@ -4,7 +4,11 @@
 
 #include <stdint.h>
 
-int
+extern void hang(void);
+
+void
 kmain(void)
 {
+        hang();
 }
+

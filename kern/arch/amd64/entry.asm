@@ -58,4 +58,5 @@ _start:
 SECTION '.data' WRITEABLE
 
 msg:
-    DB "Kernel has returned! Something's wrong.", 13 10 0
+    DB "Kernel has returned! Something's wrong.", 13, 10, 0
+
